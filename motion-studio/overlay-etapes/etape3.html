@@ -10,15 +10,15 @@ const ITEMS=[[14.30,'Financement','<path d="M12 3v18M17 7.5c0-1.9-2.2-3-5-3s-5 1
 const OUT=16.95, H=132, G=22, Y0=(1920-(3*H+2*G))/2;
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), oe=t=>1-Math.pow(1-cl(t),3), sp=(d,f=1.8,k=7)=>d<=0?0:1-Math.exp(-k*d)*Math.cos(2*Math.PI*f*d);
 const el=(p,css,tag='div')=>{const e=document.createElement(tag);e.className='a';Object.assign(e.style,css);p.appendChild(e);return e};
-let rows=[]; const build=()=>ITEMS.map(([t0,txt,ic],i)=>{
+let rows=[], CARDW=0; const build=()=>{ const m=document.createElement('span'); m.style.cssText='font:700 52px/1 Geist;letter-spacing:-.02em;position:absolute;visibility:hidden;white-space:nowrap'; document.body.appendChild(m); CARDW=Math.ceil(Math.max(...ITEMS.map(([,t])=>{m.textContent=t;return m.getBoundingClientRect().width;}))+130+130); m.remove(); return ITEMS.map(([t0,txt,ic],i)=>{
   const r=el(S,{left:'0px',top:Y0+i*(H+G)+'px',height:H+'px',borderRadius:'34px',background:'rgba(12,12,14,.66)',backdropFilter:'blur(16px)',boxShadow:'0 16px 40px rgba(0,0,0,.35), inset 0 0 0 2px rgba(255,255,255,.12)',transformOrigin:'0 50%',whiteSpace:'nowrap'});
   const ico=el(r,{left:'26px',top:'26px',width:'80px',height:'80px',borderRadius:'24px',background:ACC});
   ico.innerHTML=`<svg viewBox="0 0 24 24" width="80" height="80" style="padding:16px;box-sizing:border-box" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>`;
   const l=el(r,{left:'130px',top:'38px',font:'700 52px/1 Geist',letterSpacing:'-.02em',color:'#fff'}); l.textContent=txt;
-  const w=130+l.getBoundingClientRect().width+120; r.style.width=w+'px'; r.style.left=(1080-w)/2+'px'; r.style.transformOrigin='50% 50%';
+  const w=CARDW; r.style.width=w+'px'; r.style.left=(1080-w)/2+'px'; r.style.transformOrigin='50% 50%';
   const ck=el(r,{left:w-92+'px',top:'32px',width:'68px',height:'68px'});
   ck.innerHTML=`<svg viewBox="0 0 68 68" width="68" height="68"><circle cx="34" cy="34" r="30" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="4"/><circle class="f" cx="34" cy="34" r="30" fill="${ACC}"/><path class="p" d="M21 35 L30 44 L48 25" fill="none" stroke="#111" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="44" stroke-dashoffset="44"/></svg>`;
-  return {r,t0,ck,f:ck.querySelector('.f'),p:ck.querySelector('.p')};});
+  return {r,t0,ck,f:ck.querySelector('.f'),p:ck.querySelector('.p')};});};
 function seek(t){ rows.forEach((o,i)=>{
   const a=t-(o.t0-0.22), e=Math.min(1.12,sp(a)), out=oe((t-OUT-i*0.06)/0.3);
   o.r.style.opacity=(a>0?1:0)*(1-out); o.r.style.transform=`translateY(${(1-cl(e))*60 - out*40}px) scale(${(0.8+0.2*e)*(1-0.1*out)})`; o.r.style.filter=`blur(${(1-cl(e*1.4))*10}px)`;
