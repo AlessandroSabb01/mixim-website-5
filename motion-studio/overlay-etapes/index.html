@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Geist;font-weight:100 900;src:url(../assets/fonts/Geist-latin.woff2) format("woff2")}
+html,body{margin:0;background:transparent;overflow:hidden}
+#s{position:relative;width:1080px;height:1920px;font-family:Geist,sans-serif}
+.a{position:absolute;left:0;top:0;transform-origin:50% 50%}
+</style></head><body><div id="s"></div>
+<script>
+/* Transparent "étape 1→7" tracker for Groupe Limonade – Franchise en 7 étapes. Pure function of t. */
+const S=document.getElementById('s');
+const STEPS=[[5.10,'Choisis ta bannière'],[11.62,"L'emplacement"],[13.32,'Financement & bail'],[16.76,'Formation'],[19.88,'Travaux & staff'],[23.72,'Préparation'],[27.20,'Lancement']];
+const IN=5.0, DONE=28.8, OUT=33.6, Y=150, W=920, X=(1080-W)/2, ACC='#FFD23F';
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), oe=t=>1-Math.pow(1-cl(t),3), ox=t=>t>=1?1:1-Math.pow(2,-10*cl(t));
+const sp=(d,f=2,k=8)=>d<=0?0:1-Math.exp(-k*d)*Math.cos(2*Math.PI*f*d);
+const el=(p,css,tag='div')=>{const e=document.createElement(tag);e.className='a';Object.assign(e.style,css);p.appendChild(e);return e};
+const card=el(S,{left:X+'px',top:Y+'px',width:W+'px',height:'168px',borderRadius:'38px',background:'rgba(12,12,14,.62)',backdropFilter:'blur(18px)',boxShadow:'0 18px 50px rgba(0,0,0,.35), inset 0 0 0 2px rgba(255,255,255,.12)',transformOrigin:'50% 0'});
+const tag=el(card,{left:'34px',top:'26px',font:'800 30px/1 Geist',letterSpacing:'.16em',color:ACC,whiteSpace:'pre'});
+const num=el(card,{left:'34px',top:'26px',font:'800 30px/1 Geist',letterSpacing:'.08em',color:'rgba(255,255,255,.55)',whiteSpace:'pre'});
+const lab=el(card,{left:'34px',top:'66px',font:'700 46px/1.1 Geist',letterSpacing:'-.02em',color:'#fff',whiteSpace:'pre'});
+const lab2=el(card,{left:'34px',top:'66px',font:'700 46px/1.1 Geist',letterSpacing:'-.02em',color:'#fff',whiteSpace:'pre'});
+const segs=[],fills=[],dots=[]; const gap=10, sw=(W-68-gap*6)/7;
+for(let i=0;i<7;i++){const s=el(card,{left:34+i*(sw+gap)+'px',top:'134px',width:sw+'px',height:'12px',borderRadius:'6px',background:'rgba(255,255,255,.18)',overflow:'hidden'});segs.push(s);
+ fills.push(el(s,{width:'100%',height:'100%',background:ACC,transformOrigin:'0 50%',boxShadow:'0 0 14px '+ACC}));}
+const chk=el(card,{right:'34px',left:'auto',top:'22px',width:'92px',height:'92px'});
+chk.innerHTML='<svg viewBox="0 0 92 92" width="92" height="92"><circle cx="46" cy="46" r="40" fill="'+ACC+'"/><path id="ck" d="M28 47 L41 60 L65 34" fill="none" stroke="#111" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="60" stroke-dashoffset="60"/></svg>';
+const ck=chk.querySelector('#ck');
+function seek(t){
+  const ein=ox((t-IN)/0.5), eout=oe((t-OUT)/0.4);
+  card.style.opacity=ein*(1-eout); card.style.transform=`translateY(${(1-ein)*-60-eout*40}px) scale(${0.92+0.08*ein})`;
+  let k=-1; STEPS.forEach((s,i)=>{if(t>=s[0]-0.05)k=i}); const done=t>=DONE;
+  const cur=Math.max(0,k), t0=STEPS[cur][0], d=t-t0;
+  // label swap: old slides up, new rises in
+  const sw_=oe(d/0.32);
+  tag.textContent=done?'TERMINÉ':'ÉTAPE '; num.textContent=done?'':`${cur+1}/7`;
+  num.style.transform=`translateX(${tag.getBoundingClientRect().width+6}px)`;
+  const txt=done?'Ton resto est lancé !':STEPS[cur][1], prev=cur>0?STEPS[cur-1][1]:'';
+  const dd=done?t-DONE:d, s2=oe(dd/0.32);
+  lab.textContent=txt; lab.style.transform=`translateY(${(1-s2)*40}px)`; lab.style.opacity=s2; lab.style.clipPath='inset(0 0 -10px 0)';
+  lab2.textContent=done?STEPS[6][1]:prev; lab2.style.transform=`translateY(${-s2*40}px)`; lab2.style.opacity=(done||cur>0)?cl(1-s2*2.5):0;
+  // number pop
+  const pop=1+0.25*Math.exp(-Math.max(0,d)/0.12)*(d>=0?1:0);
+  num.style.transform+=` scale(${pop})`; num.style.color=d<0.6?ACC:'rgba(255,255,255,.55)';
+  // bar: past full, current fills until next step
+  fills.forEach((f,i)=>{let p=0;
+    if(i<cur)p=1; else if(i===cur&&k>=0){const t1=i<6?STEPS[i+1][0]:DONE; p=cl((t-STEPS[i][0])/(t1-STEPS[i][0]));}
+    if(done)p=1; f.style.transform=`scaleX(${p.toFixed(4)})`;
+    const hit=i<=cur?Math.exp(-Math.max(0,t-STEPS[i][0])/0.25)*(t>=STEPS[i][0]?1:0):0;
+    segs[i].style.transform=`scaleY(${1+0.9*hit})`;});
+  const de=done?t-DONE:-1; const cs=de>=0?Math.min(1.15,sp(de,1.8,7)):0;
+  chk.style.transform=`scale(${cs})`; ck.setAttribute('stroke-dashoffset',60*(1-oe((de-0.15)/0.3)));
+  card.style.boxShadow=`0 18px 50px rgba(0,0,0,.35), inset 0 0 0 2px rgba(255,255,255,.12), 0 0 0 ${Math.round(10*Math.exp(-Math.max(0,d)/0.2)*(d>=0&&!done?1:0))}px rgba(255,210,63,.35)`;
+}
+window.seek=seek; window.ready=document.fonts.load('700 40px Geist').then(()=>document.fonts.load('800 30px Geist')).then(()=>seek(0));
+</script></body></html>
