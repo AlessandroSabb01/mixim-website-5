@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>@font-face{font-family:Geist;font-weight:100 900;src:url(../assets/fonts/Geist-latin.woff2) format("woff2")}
+html,body{margin:0;background:transparent;overflow:hidden}#s{position:relative;width:1080px;height:1920px;font-family:Geist,sans-serif}.a{position:absolute;left:0;top:0}</style></head><body><div id="s"></div>
+<script>
+/* Steak Avenue 30-second retention bar: one continuous bar + countdown, no labels. Pure function of t. */
+const S=document.getElementById('s'), ACC='#FFD23F', T0=3.14, T1=18.6, IN=3.0, OUT=21.6, W=920, X=80, Y=250;
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), oe=t=>1-Math.pow(1-cl(t),3), ox=t=>t>=1?1:1-Math.pow(2,-10*cl(t)), sp=(d,f=1.8,k=7)=>d<=0?0:1-Math.exp(-k*d)*Math.cos(2*Math.PI*f*d);
+const el=(p,css)=>{const e=document.createElement('div');e.className='a';Object.assign(e.style,css);p.appendChild(e);return e};
+const card=el(S,{left:X+'px',top:Y+'px',width:W+'px',height:'96px',borderRadius:'48px',background:'rgba(12,12,14,.62)',backdropFilter:'blur(18px)',boxShadow:'0 18px 50px rgba(0,0,0,.35), inset 0 0 0 2px rgba(255,255,255,.12)',transformOrigin:'50% 50%'});
+const tm=el(card,{left:'30px',top:'24px',font:'800 48px/1 Geist',color:'#fff',fontVariantNumeric:'tabular-nums',letterSpacing:'.02em',transformOrigin:'0 50%',whiteSpace:'nowrap'});
+const track=el(card,{left:'230px',top:'38px',width:W-230-30+'px',height:'20px',borderRadius:'10px',background:'rgba(255,255,255,.18)',overflow:'hidden'});
+const fill=el(track,{width:'100%',height:'100%',background:ACC,transformOrigin:'0 50%',boxShadow:'0 0 18px '+ACC});
+const shine=el(track,{width:'120px',height:'100%',background:'linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent)'});
+const chk=el(card,{left:W-30-64+'px',top:'16px',width:'64px',height:'64px'});
+chk.innerHTML=`<svg viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="32" r="30" fill="${ACC}"/><path id="p" d="M19 33 L28 42 L46 23" fill="none" stroke="#111" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="44" stroke-dashoffset="44"/></svg>`;
+const ck=chk.querySelector('#p');
+function seek(t){
+  const ein=ox((t-IN)/0.5), eout=oe((t-OUT)/0.4);
+  card.style.opacity=ein*(1-eout); card.style.transform=`translateY(${(1-ein)*-50-eout*30}px) scale(${0.92+0.08*ein})`;
+  const p=cl((t-T0)/(T1-T0)), rem=Math.ceil(30*(1-p)), done=t>=T1;
+  tm.textContent=`⏱ 00:${String(rem).padStart(2,'0')}`; tm.style.color=rem<=5&&!done?ACC:'#fff';
+  const ph=(t-T0)*30/(T1-T0); const tick=Math.exp(-((ph%1)+1)%1/0.12); tm.style.transform=`scale(${1+(t>T0&&!done?0.06*tick:0)})`;
+  fill.style.transform=`scaleX(${p.toFixed(4)})`;
+  shine.style.transform=`translateX(${((t*1.2)%1)*(W-260)*p-120}px)`; shine.style.opacity=p>0&&!done?1:0;
+  const de=t-T1, cs=de>0?Math.min(1.15,sp(de)):0; chk.style.transform=`scale(${cs})`; ck.setAttribute('stroke-dashoffset',44*(1-oe((de-0.12)/0.3)));
+  track.style.width=(W-230-30-(done?90*oe(de/0.3):0))+'px';
+}
+window.seek=seek; window.ready=document.fonts.load('800 48px Geist').then(()=>seek(0));
+</script></body></html>
